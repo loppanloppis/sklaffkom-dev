@@ -213,14 +213,18 @@ frotz:
 clean-frotz:
 	$(MAKE) -C $(FROTZ_DIR) distclean
 
-# Autotools VPATH build: don't generate files inside vendor/lrzsz.
-$(LRZSZ_BUILD)/Makefile: $(LRZSZ_SOURCE)/configure
+# Autotools VPATH build: use the shipped configure and templates.
+$(LRZSZ_BUILD)/Makefile: $(LRZSZ_SOURCE)/configure \
+        $(LRZSZ_SOURCE)/Makefile.in $(LRZSZ_SOURCE)/src/Makefile.in \
+        $(LRZSZ_SOURCE)/man/Makefile.in $(LRZSZ_SOURCE)/po/Makefile.in.in \
+        $(LRZSZ_SOURCE)/config.h.in $(LRZSZ_SOURCE)/Specfile.in
 	mkdir -p "$(LRZSZ_BUILD)"
 	cd "$(LRZSZ_BUILD)" && CC="$(CC)" CPPFLAGS="$(ZMODEM_CPPFLAGS)" \
 		../../vendor/lrzsz/configure --disable-nls
 
+# Do not let Automake remake its Makefile from maintainer inputs.
 zmodem: $(LRZSZ_BUILD)/Makefile
-	$(MAKE) -C "$(LRZSZ_BUILD)/src" lrz lsz
+	$(MAKE) -C "$(LRZSZ_BUILD)/src" -o Makefile lrz lsz
 
 clean-zmodem:
 	rm -rf "$(LRZSZ_BUILD)"
