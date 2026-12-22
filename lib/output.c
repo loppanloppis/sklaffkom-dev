@@ -43,7 +43,7 @@
 static int
 output_prepared(char *fmt2, int translate)
 {
-    unsigned char c;
+    int c;  /* Keep EOF distinct from a literal 0xff. */
     char *tmp, *tmp2;
     char *p1, *p2;
     char outline[HUGE_LINE_LEN];
@@ -161,6 +161,8 @@ output_prepared(char *fmt2, int translate)
                 while (c == 255);
                 alarm(0);
                 Warning = 0;
+                if (c == EOF)
+                    return -1;
             } while ((c != 'q') && (c != 'Q') && (c != ' ') && (c != '\r')
                 && (c != '\n') && (c != 3) && (c != 'c') && (c != 'C'));
 

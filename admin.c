@@ -964,6 +964,7 @@ grep(int conf, char *search)
 void
 exec_logout(int tmp)
 {
+    static volatile sig_atomic_t logging_out;
     LINE name, tmpdir;
     int fd, conf, i;
     long textnum, at;
@@ -971,6 +972,11 @@ exec_logout(int tmp)
     char *buf, *oldbuf, *nbuf, *new_user, *tmpbuf;
     LONG_LINE tbuf;
     struct termios temp_mode;
+
+    /* Cleanup can unblock a pending signal and re-enter this handler. */
+    if (logging_out)
+        return;
+    logging_out = 1;
 
 #ifdef SIGXCPU
     if (tmp == SIGXCPU) {
@@ -983,9 +989,6 @@ exec_logout(int tmp)
         output("\n\n%s\n", MSG_DISKERR);
     }
 #endif
-    if (tmp == SIGPIPE) {
-        output("\n\n%s\n", MSG_PIPEERR);
-    }
     if (tmp == SIGTERM) {
         output("\n\n%s\n", MSG_OP);
     }
@@ -1006,8 +1009,9 @@ exec_logout(int tmp)
     }
     sprintf(tmpdir, "/tmp/%d", getpid());
     if (chdir(Home) != 0) {
-    perror("chdir (Home)");  /* modified on 2025-07-25, PL due to compiler complaints */
-    return;
+        perror("chdir (Home)");
+        logging_out = 0;
+        return;
     }
     rmdir(tmpdir);
 
@@ -1019,7 +1023,7 @@ exec_logout(int tmp)
     sprintf(tmpdir, "  checking active time");
     debuglog(tmpdir, 6);
 
-    if (tmp != SIGHUP) {
+    if (tmp != SIGHUP && tmp != SIGPIPE) {
         at = active_time(Uid);
 
 #if IBOL_LOGOUT_COUNT > 0
@@ -1163,6 +1167,7 @@ exec_logout(int tmp)
         tcgetattr(0, &temp_mode);
         temp_mode.c_lflag &= ~HUPCL;
         tcsetattr(0, TCSANOW, &temp_mode);
+        logging_out = 0;
     } else
         exit(0);
 }
