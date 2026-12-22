@@ -1476,6 +1476,13 @@ const char *col =
 
     }
 //    output("FLAG OFF");
+    if (te.edited_at > 0 && conf > 0 &&
+        conf_transport_type(conf_type) == OPEN_CONF &&
+        localtime(&te.edited_at) != NULL) {
+        LINE edited;
+        output("\n%s: %s\n", MSG_LAST_EDITED,
+            time_string(te.edited_at, edited, 1));
+    }
 	show_footnote_block(conf, num, home, te.cl != NULL);
 	show_likes_block(conf, num);
 	output("\n");
@@ -2055,12 +2062,8 @@ list_subj(char *str)
                 }
 
                 c = ' ';
-                if (show_local_marks) {
-                    if (th->type == TYPE_SURVEY)
+                if (show_local_marks && th->type == TYPE_SURVEY)
                         c = '#';
-                    else if (th->comment_num == 0)
-                        c = '*';
-                }
 
                 if (output_ansi_fmt(
                         YELLOW "%c" DOT CYAN "%7ld" DOT " ",

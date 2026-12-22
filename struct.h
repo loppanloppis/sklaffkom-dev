@@ -106,6 +106,7 @@ struct TEXT_ENTRY {
     struct TEXT_HEADER th;      /* the text header */
     struct TEXT_BODY *body;     /* the text body */
     struct COMMENT_LIST *cl;    /* the list of comments */
+    time_t edited_at;           /* last edit, or 0 if never edited */
 };
 
 struct ACTIVE_ENTRY {

@@ -26,6 +26,7 @@
  */
 
 #include "sklaff.h"
+#include <errno.h>
 
 /*
  * get_user_entry - gets USER_ENTRY from buffer
@@ -261,8 +262,11 @@ get_text_entry(char *buf, struct TEXT_ENTRY * te)
     ptr = strchr(ptr, ':') + 1;
     te->th.size = atoi(ptr);
     eol1 = strchr(ptr, '\n');
+    if (!eol1)
+        return NULL;
     ptr = strchr(ptr, ':');     /* Be compatible with old text format */
     te->th.type = TYPE_TEXT;
+    te->edited_at = 0;
     if (ptr && ptr < eol1 && te->th.author != 0) {
         te->th.type = atoi(ptr + 1);
         if (te->th.type == TYPE_SURVEY) {
@@ -270,6 +274,18 @@ get_text_entry(char *buf, struct TEXT_ENTRY * te)
             te->th.sh.n_questions = atoi(ptr);
             ptr = strchr(ptr, ':') + 1;
             te->th.sh.time = atol(ptr);
+        } else if (te->th.type == TYPE_TEXT) {
+            /* Optional ninth field in ordinary text headers. */
+            ptr = strchr(ptr + 1, ':');
+            if (ptr && ptr + 1 < eol1 && isdigit((unsigned char)ptr[1])) {
+                long long stamp;
+
+                errno = 0;
+                stamp = strtoll(ptr + 1, &str, 10);
+                if (!errno && str == eol1 && stamp > 0 &&
+                    (long long)(time_t)stamp == stamp)
+                    te->edited_at = (time_t)stamp;
+            }
         }
     }
     te->body = NULL;
