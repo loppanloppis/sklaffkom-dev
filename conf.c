@@ -1030,17 +1030,21 @@ list_confs(int uid, int all)
     }
 
     /* -------- Header -------- */
-    output("\n");
-    output_ansi_fmt(
+    if (output("\n") == -1 ||
+        output_ansi_fmt(
         "%s\n"
         "%s\n",
         "%s\n"
         "%s\n",
         MSG_CONFH1,
         MSG_CONFH1U
-    );
+        ) == -1) {
+        free(oldmbuf);
+        goto cleanup;
+    }
 
  /* -------- Mailbox first -------- */
+int stopped = 0;
 mbox_dir(uid, mboxname);
 strcat(mboxname, MAILBOX_FILE);
 if ((fd = open_file(mboxname, 0)) == -1) { /* cleanup… */ return -1; }
@@ -1056,13 +1060,17 @@ if ((buf = get_conf_entry(buf, &ce))) {
     if (unreads > total)
         unreads = total;
 
-    output_ansi_fmt(
+    stopped = output_ansi_fmt(
         CYAN"%6ld  %6ld"DOT"  %s" BR_YELLOW "%s\n" DOT,
         "%6ld  %6ld  %s%s\n",
         total, unreads, mark, ce.name
-    );
+    ) == -1;
 }free(oldbuf);
 (void)close_file(fd);
+if (stopped) {
+    free(oldmbuf);
+    goto cleanup;
+}
 
     /* -------- Read global CONF_FILE and prepare rows -------- */
     if ((fd = open_file(CONF_FILE, 0)) == -1) {
@@ -1189,11 +1197,12 @@ if ((buf = get_conf_entry(buf, &ce))) {
         if (conf_is_ftn(c->type))
             type_suffix = " (FTN)";
 
-        output_ansi_fmt(
+        if (output_ansi_fmt(
             CYAN"%6ld  %6ld"DOT"  %s" BR_YELLOW "%s" BLUE"%s" DOT "%s\n",
             "%6ld  %6ld  %s%s%s%s\n",
             c->total, c->unreads, mark, c->name, type_suffix, file_suffix
-        );
+        ) == -1)
+            goto cleanup;
     }
 	/* -------- Print FTN (with colored "(FTN)" suffix) -------- */
 	for (struct CEL *c = ftn; c; c = c->next) {
@@ -1205,11 +1214,12 @@ if ((buf = get_conf_entry(buf, &ce))) {
 	    if (file_exists(filelist) != -1)
 	        file_suffix = " (F)";
 
-	    output_ansi_fmt(
+	    if (output_ansi_fmt(
 	        CYAN"%6ld  %6ld"DOT"  %s" BR_YELLOW "%s" BLUE" (FTN)" DOT "%s\n",
 	        "%6ld  %6ld  %s%s (FTN)%s\n",
 	        c->total, c->unreads, mark, c->name, file_suffix
-	    );
+	    ) == -1)
+	        goto cleanup;
 	}
 
 
@@ -1219,13 +1229,14 @@ if ((buf = get_conf_entry(buf, &ce))) {
     for (struct CEL *c = usenet; c; c = c->next) {
         const char *mark = c->is_member ? " " : (Ansi_output ? YELLOW "*" DOT : "*");
     /* Siffror: CYAN, namn: BR_YELLOW, suffix: BLUE */
-        output_ansi_fmt(
+        if (output_ansi_fmt(
         CYAN"%6ld  %6ld"DOT"  %s" BR_YELLOW "%s" BLUE" (Usenet)" DOT "\n",
         "%6ld  %6ld  %s%s (Usenet)\n",
         c->total, c->unreads, mark, c->name
-    );
+        ) == -1)
+            goto cleanup;
     }
-
+cleanup:
     output("\n");
 
     /* cleanup rmap */
