@@ -16,6 +16,8 @@ display_langfile.o ftn.o
 
 all: libsklaff.a
 
+# Match the configuration dependencies of the parent Makefile.
+$(OBJS): ../config.h $(wildcard ../sklaff_*.h)
 $(OBJS): ../sklaff.h ../ext_globals.h ../struct.h ../lang.h
 
 libsklaff.a: $(OBJS)  ../sklaff.h ../ext_globals.h ../struct.h ../lang.h
