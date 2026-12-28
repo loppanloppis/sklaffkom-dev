@@ -129,17 +129,12 @@ errlogin:
         int d__ = dup(1);
         if (d__ >= 0) close(d__);
     }
+        const char *recipient = SKLAFF_ACCT_MAIL[0] ? SKLAFF_ACCT_MAIL : SKLAFF_ACCT;
 #if ENABLE_EMAIL
-        /* Sysop-configured recipient; may be a local user or email address. */
-        execl(SENDMAIL_BIN, SENDMAIL_BIN, SKLAFF_ACCT, (char *) 0);
+        execl(SENDMAIL_BIN, SENDMAIL_BIN, recipient, (char *) 0);
 #else
-        /*
-         * Account applications still require local notification even when
-         * external email support is disabled.  In that configuration,
-         * SENDMAIL_BIN is empty; use the local MTA found by configure.
-         */
-        execl(LOCAL_SENDMAIL_BIN, LOCAL_SENDMAIL_BIN,
-              "sklaff", (char *) 0);
+        /* Use the local MTA for applications when user email is disabled. */
+        execl(LOCAL_SENDMAIL_BIN, LOCAL_SENDMAIL_BIN, recipient, (char *) 0);
 #endif
         _exit(127); 
    }

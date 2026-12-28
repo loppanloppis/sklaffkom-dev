@@ -67,6 +67,10 @@
 #define SKLAFF_ACCT "sklaff"
 #endif
 
+#ifndef SKLAFF_ACCT_MAIL
+#define SKLAFF_ACCT_MAIL SKLAFF_ACCT
+#endif
+
 #ifndef SKLAFF_ID
 #define SKLAFF_ID "SklaffKOM BBS"
 #endif

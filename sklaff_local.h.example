@@ -78,12 +78,16 @@
 
 
 /*
- * Unix account that receives notifications related to new account
- * creation.
- *
- * Example:
+ * Unix system account used for file ownership.
  *
  * #define SKLAFF_ACCT "sklaff"
+ */
+
+/*
+ * Account application recipient (local user or email address).
+ * Defaults to SKLAFF_ACCT.
+ *
+ * #define SKLAFF_ACCT_MAIL "sysop@example.org"
  */
 
 
