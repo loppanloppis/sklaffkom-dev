@@ -874,6 +874,14 @@ text_conf_type(int conf)
     return ce->type;
 }
 
+static int
+news_uses_sf7(int conf)
+{
+    struct CONF_ENTRY *ce = get_conf_struct(conf);
+
+    return ce != NULL && strncasecmp(ce->name, "swnet.", 6) == 0;
+}
+
 /*
  * clean_ftn_display_line - clean FTN/BBS display noise
  * args: source line (src), destination buffer (dst), destination size (dstsz)
@@ -1103,17 +1111,13 @@ output("\n");
     
     conf_type = text_conf_type(conf); /* modified on 2026-06-18, PL */
 
-	/*
-	* Imported external text formats are not stored as SklaffKOM/SF7.
-	* In UTF-8 mode, display them without SF7 character conversion so literal
-	* characters such as '|', '[', ']' and '\' survive intact.
-	*
-	* FTN gets additional BBS/CP437 cleanup.  Usenet starts with raw output only.
-	*
-	* modified on 2026-06-18, PL
-	*/
-	raw_ftn_output = (Utf8 && conf_is_ftn(conf_type));
-	raw_news_output = (Utf8 && conf_is_news(conf_type));
+    /*
+     * newstoss maps Swedish letters to SF7. Decode them in swnet.*
+     * and preserve literal code punctuation elsewhere in UTF-8 mode.
+     */
+    raw_ftn_output = (Utf8 && conf_is_ftn(conf_type));
+    raw_news_output = (Utf8 && conf_is_news(conf_type) &&
+                       !news_uses_sf7(conf));
 	raw_external_output = (raw_ftn_output || raw_news_output);
     
     if (Last_conf) {
@@ -1307,13 +1311,7 @@ const char *col =
           if (raw_external_output) {
     const char *out_line;
 
-    /*
-     * FTN gets BBS/CP437 display cleanup. NEWS_CONF only bypasses SF7
-     * conversion for now, so code snippets and literal '|', '[', ']' and '\'
-     * survive intact.
-     *
-     * modified on 2026-06-18, PL
-     */
+    /* Only FTN needs additional BBS/CP437 cleanup. */
     if (raw_ftn_output)
         out_line = ftnline;
     else
