@@ -105,6 +105,7 @@ extern int Alternate_intro;		/* Re-arranged intro screen */
 extern int Rookie_mode;			/* Extra help for new users */
 extern int Start_mailbox;       /* Always start in Mailbox during login */
 extern int Ibol_logout;			/* Display interbbs oneliners during logout */
+extern int Fullscreen_editor;   /* Use experimental full-screen editor */
 extern struct termios Tty_mode;
 extern sigset_t Oldmask;
 

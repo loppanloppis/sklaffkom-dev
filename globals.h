@@ -95,6 +95,7 @@ int Alternate_intro;            /* Re-arranged intro screen */
 int Rookie_mode;				/* Extra help for new users */
 int Start_mailbox;				/* Always start in Mailbox during login */
 int Ibol_logout;				/* Display interbbs oneliners during logout */
+int Fullscreen_editor;          /* Use experimental full-screen editor */
 struct termios Tty_mode;
 sigset_t Oldmask;
 

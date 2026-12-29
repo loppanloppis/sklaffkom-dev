@@ -243,6 +243,13 @@ set_flags(char *flags)
             Ibol_logout = 0;  /* default off */
 #endif
         }
+        p = strstr(flags, "fullscreen_editor");
+        if (p) {
+            i = strchr(p, '=');
+            i++;
+            Fullscreen_editor = atoi(i);
+        } else
+            Fullscreen_editor = 0; /* default off */
 
     } else {
         Shout = 1;
@@ -274,6 +281,7 @@ set_flags(char *flags)
 #else
         Ibol_logout = 0;
 #endif
+        Fullscreen_editor = 0;
     }
 }
 
@@ -318,7 +326,8 @@ save_flags(void)
         "alternate_intro = %d\n"
         "rookie_mode = %d\n"
         "start_mailbox = %d\n"
-        "ibol_logout = %d\n",
+        "ibol_logout = %d\n"
+        "fullscreen_editor = %d\n",
         Say,
         Shout,
         Present,
@@ -343,7 +352,8 @@ save_flags(void)
         Alternate_intro,
         Rookie_mode,
         Start_mailbox,
-        Ibol_logout);
+        Ibol_logout,
+        Fullscreen_editor);
 
     if (n < 0 || (size_t)n >= sizeof(rc->flags)) {
         debuglog("save_flags: flags buffer too small", 1);
@@ -393,7 +403,7 @@ int
 turn_flag(int mode, char *flag)
 {
     int i;
-    LINE flags[24], outline;
+    LINE flags[25], outline;
 
     strcpy(flags[0], MSG_FLAG0);
     strcpy(flags[1], MSG_FLAG1);
@@ -419,6 +429,7 @@ turn_flag(int mode, char *flag)
     strcpy(flags[21], MSG_FLAG21);
     strcpy(flags[22], MSG_FLAG22);
     strcpy(flags[23], MSG_FLAG23);
+    strcpy(flags[24], MSG_FLAG24);
     if (!flag || (*flag == '\0')) {
         output("\n%s\n\n", MSG_NOFLAG);
         return 0;
@@ -556,11 +567,14 @@ turn_flag(int mode, char *flag)
                (i >= MSG_FLAG23N)) {
         Ibol_logout = mode;
         strcpy(outline, MSG_FLAG23F);
+    } else if ((strstr(flags[24], flag) == flags[24]) &&
+               (i >= MSG_FLAG24N)) {
+        Fullscreen_editor = mode;
+        strcpy(outline, MSG_FLAG24F);
     } else {
         output("\n%s\n\n", MSG_BADFLAG);
         return 0;
     }
-
     if (save_flags() == -1)
         return -1;
     output("\n%s %s ", MSG_FLAG, outline);

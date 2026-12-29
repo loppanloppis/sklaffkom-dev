@@ -5752,6 +5752,7 @@ cmd_list_flags(char *args)
 #if ENABLE_IBOL && IBOL_LOGOUT_COUNT > 0
     output_flag_line(Ibol_logout, MSG_FLAG23F);
 #endif
+    output_flag_line(Fullscreen_editor, MSG_FLAG24F);
 
     output("\n");
     return 0;
